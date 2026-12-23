@@ -1,0 +1,30 @@
+# Java / Maven
+backend/target/
+*.class
+
+# Node / Next.js
+web/node_modules/
+web/.next/
+web/out/
+npm-debug.log*
+
+# Android / Gradle
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+*.apk
+*.aab
+
+# IDE
+.idea/
+*.iml
+.vscode/
+
+# Environment and secrets
+.env
+.env.local
+
+# OS
+.DS_Store
+Thumbs.db
