@@ -1,0 +1,34 @@
+name: Feature request
+description: Suggest a new MediCore feature or module improvement
+title: "[Feature] "
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What pharmacy workflow is painful today?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposal
+      description: What should MediCore do instead?
+    validations:
+      required: true
+  - type: dropdown
+    id: module
+    attributes:
+      label: Module
+      options:
+        - Inventory
+        - Pharmacy POS
+        - Procurement
+        - Prescriptions
+        - Analytics
+        - Employees
+        - Customers
+        - Multi-branch
+        - Administration
+        - Other
