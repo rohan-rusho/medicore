@@ -3,112 +3,1102 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>MediCore - Open-source Pharmacy Management Ecosystem</title>
-<meta name="description" content="MediCore connects pharmacies, inventory, sales, prescriptions, suppliers, customers and analytics. Android POS, Spring Boot API, PostgreSQL, Next.js dashboard.">
+<title>MediCore — Real-Time Pharmacy Management & POS SaaS</title>
+<meta name="description" content="Modern multi-branch pharmacy POS, FEFO batch & expiry tracking, instant generic alternative finder, inventory, supplier & customer due ledger, and live analytics.">
 <style>
   :root {
-    --ink: #0b1f17;
-    --pine: #064e3b;
-    --mint: #34d399;
-    --foam: #ecfdf5;
-    --paper: #f7faf8;
+    --brand-50: #ecfdf5;
+    --brand-100: #d1fae5;
+    --brand-200: #a7f3d0;
+    --brand-400: #34d399;
+    --brand-500: #10b981;
+    --brand-600: #059669;
+    --brand-700: #047857;
+    --slate-50: #f8fafc;
+    --slate-100: #f1f5f9;
+    --slate-200: #e2e8f0;
+    --slate-300: #cbd5e1;
+    --slate-400: #94a3b8;
+    --slate-500: #64748b;
+    --slate-600: #475569;
+    --slate-700: #334155;
+    --slate-800: #1e293b;
+    --slate-900: #0f172a;
+    --slate-950: #020617;
+    --rose-50: #fff1f2;
+    --rose-600: #e11d48;
+    --rose-700: #be123c;
+    --amber-50: #fffbeb;
+    --amber-100: #fef3c7;
+    --amber-700: #b45309;
+    --radius: 16px;
+    --shadow: 0 2px 14px -2px rgba(15, 23, 42, 0.06), 0 1px 4px -1px rgba(15, 23, 42, 0.04);
   }
-  * { box-sizing: border-box; margin: 0; }
-  body { font-family: Georgia, 'Times New Roman', serif; background: var(--paper); color: var(--ink); }
-  .sans { font-family: -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
-  header {
-    background: linear-gradient(160deg, var(--pine), var(--ink));
-    color: #fff; padding: 28px 24px 90px; text-align: center;
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: #fff;
+    color: var(--slate-900);
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
   }
-  .logo { display: inline-flex; align-items: center; gap: 12px; font-size: 22px; font-weight: 700; }
-  .logo .mark {
-    width: 42px; height: 42px; border-radius: 12px; background: var(--mint);
-    color: var(--pine); display: flex; align-items: center; justify-content: center;
-    font-size: 28px; font-weight: 800;
+  button, input, select { font-family: inherit; }
+  .tabular { font-variant-numeric: tabular-nums; }
+  .hidden { display: none !important; }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    border-radius: 12px; padding: 9px 16px; font-size: 13px; font-weight: 700;
+    border: 1px solid transparent; cursor: pointer; transition: .15s; text-decoration: none;
   }
-  h1 { font-size: clamp(34px, 6vw, 58px); line-height: 1.12; max-width: 820px; margin: 56px auto 18px; font-weight: 600; }
-  .sub { max-width: 640px; margin: 0 auto; font-size: 18px; line-height: 1.6; color: #c9e8d8; }
-  .cta { margin-top: 36px; display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
-  .cta a {
-    text-decoration: none; padding: 13px 28px; border-radius: 999px; font-weight: 600;
+  .btn-primary { background: var(--brand-600); color: #fff; }
+  .btn-primary:hover { background: var(--brand-700); }
+  .btn-primary:disabled { background: var(--slate-200); color: var(--slate-400); cursor: not-allowed; }
+  .btn-ghost { background: #fff; color: var(--slate-700); border-color: var(--slate-200); }
+  .btn-ghost:hover { background: var(--slate-50); border-color: var(--slate-300); }
+  .btn-dark { background: var(--slate-900); color: #fff; }
+  .btn-dark:hover { background: var(--slate-800); }
+  .btn-danger { background: var(--rose-50); color: var(--rose-700); border-color: #fecdd3; }
+  .btn-sm { padding: 6px 11px; font-size: 12px; border-radius: 9px; }
+
+  .logo { display: inline-flex; align-items: center; gap: 9px; font-weight: 800; font-size: 18px; letter-spacing: -0.02em; }
+  .logo svg { width: 32px; height: 32px; flex-shrink: 0; }
+  .logo .core { color: var(--brand-600); }
+  .logo.dark { color: #fff; }
+  .logo.dark .core { color: var(--brand-400); }
+
+  /* Landing Page */
+  .nav {
+    position: sticky; top: 0; z-index: 40;
+    background: rgba(255,255,255,.9); backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--slate-200);
   }
-  .cta .primary { background: var(--mint); color: var(--pine); }
-  .cta .ghost { border: 1px solid #3f6b58; color: #e6f4ec; }
-  .stack { margin-top: 44px; display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
-  .stack span {
-    border: 1px solid #2c5545; color: #a7d8c0; border-radius: 999px;
-    padding: 6px 14px; font-size: 13px;
+  .nav-inner {
+    max-width: 1200px; margin: 0 auto; padding: 12px 20px;
+    display: flex; align-items: center; justify-content: space-between; gap: 16px;
   }
-  main { max-width: 1060px; margin: -52px auto 0; padding: 0 24px 80px; }
-  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 18px; }
-  .card {
-    background: #fff; border: 1px solid #e2ece6; border-radius: 18px; padding: 24px;
-    box-shadow: 0 10px 30px rgba(6, 78, 59, 0.07);
+  .nav-links { display: flex; gap: 24px; font-size: 13px; font-weight: 600; color: var(--slate-600); }
+  .nav-links a { text-decoration: none; color: inherit; }
+  .nav-links a:hover { color: var(--slate-950); }
+  .hero {
+    background: linear-gradient(180deg, var(--brand-50) 0%, #fff 100%);
+    padding: 58px 20px 68px; text-align: center;
   }
-  .card h2 { font-size: 19px; margin-bottom: 8px; }
-  .card p { color: #4b5d54; line-height: 1.55; font-size: 15px; }
-  .tag {
-    display: inline-block; background: var(--foam); color: var(--pine);
-    border-radius: 999px; padding: 3px 10px; font-size: 12px; font-weight: 700;
-    margin-bottom: 12px;
+  .hero-badge {
+    display: inline-flex; align-items: center; gap: 7px;
+    background: var(--brand-50); color: #065f46; border: 1px solid var(--brand-200);
+    border-radius: 999px; padding: 5px 14px; font-size: 12px; font-weight: 700;
   }
-  .roadmap { margin-top: 64px; }
-  .roadmap h2 { font-size: 30px; margin-bottom: 20px; }
-  .step {
-    display: flex; gap: 16px; padding: 16px 0; border-bottom: 1px solid #e2ece6;
-    align-items: baseline;
+  .hero h1 {
+    max-width: 780px; margin: 20px auto 16px;
+    font-size: clamp(32px, 5vw, 54px); line-height: 1.08; font-weight: 900; letter-spacing: -0.03em;
   }
-  .step .v { font-weight: 800; color: var(--pine); min-width: 52px; }
-  .step .done { color: var(--mint); font-weight: 700; }
-  footer { text-align: center; padding: 36px 24px 48px; color: #6b7d73; font-size: 14px; }
-  footer a { color: var(--pine); }
+  .hero h1 span { color: var(--brand-600); }
+  .hero p { max-width: 620px; margin: 0 auto; font-size: 16px; color: var(--slate-600); }
+  .hero-cta { margin-top: 28px; display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; }
+  .hero-cta .btn { padding: 13px 24px; font-size: 14px; border-radius: 14px; }
+  .hero-meta { margin-top: 20px; display: flex; justify-content: center; gap: 18px; flex-wrap: wrap; font-size: 12px; color: var(--slate-500); font-weight: 600; }
+
+  .preview-wrap { max-width: 980px; margin: 44px auto 0; background: var(--slate-950); border-radius: 24px; padding: 10px; box-shadow: 0 24px 60px -20px rgba(2,6,23,.4); text-align: left; }
+  .preview-inner { background: var(--slate-900); border-radius: 16px; padding: 20px; color: #fff; }
+  .preview-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding-bottom: 14px; border-bottom: 1px solid var(--slate-800); margin-bottom: 16px; flex-wrap: wrap; font-size: 12px; color: var(--slate-400); }
+  .live-pill { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; background: rgba(16,185,129,.14); color: var(--brand-400); font-weight: 700; font-size: 11px; border: 1px solid rgba(52,211,153,.3); }
+  .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--brand-400); animation: pulse 1.6s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.4} }
+  .kpi-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
+  .preview-kpi { background: rgba(2,6,23,.55); border: 1px solid var(--slate-800); border-radius: 14px; padding: 14px; }
+  .preview-kpi .lbl { font-size: 11px; color: var(--slate-400); }
+  .preview-kpi .val { font-size: 22px; font-weight: 800; margin-top: 4px; }
+  .preview-kpi .sub { font-size: 11px; color: var(--slate-500); margin-top: 2px; }
+
+  .section { max-width: 1200px; margin: 0 auto; padding: 68px 20px; }
+  .section-alt { background: var(--slate-50); border-top: 1px solid var(--slate-100); border-bottom: 1px solid var(--slate-100); }
+  .sec-head { text-align: center; max-width: 620px; margin: 0 auto 40px; }
+  .sec-kicker { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: .12em; color: var(--brand-600); }
+  .sec-head h2 { font-size: clamp(26px, 3.6vw, 36px); font-weight: 900; margin-top: 6px; letter-spacing: -0.02em; }
+  .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 18px; }
+  .feat-card { background: #fff; border: 1px solid var(--slate-200); border-radius: 20px; padding: 24px; box-shadow: var(--shadow); }
+  .feat-icon { width: 42px; height: 42px; border-radius: 12px; background: var(--brand-50); color: var(--brand-600); display: flex; align-items: center; justify-content: center; font-size: 19px; font-weight: 800; margin-bottom: 14px; }
+  .feat-card h3 { font-size: 16px; font-weight: 800; margin-bottom: 6px; }
+  .feat-card p { font-size: 13px; color: var(--slate-600); }
+
+  .curr-toggle { display: inline-flex; background: var(--slate-100); border: 1px solid var(--slate-200); border-radius: 999px; padding: 4px; margin-top: 16px; }
+  .curr-toggle button { border: none; background: transparent; padding: 6px 14px; border-radius: 999px; font-size: 12px; font-weight: 700; color: var(--slate-500); cursor: pointer; }
+  .curr-toggle button.active { background: #fff; color: var(--slate-900); box-shadow: var(--shadow); }
+  .price-card { background: #fff; border: 1px solid var(--slate-200); border-radius: 24px; padding: 28px; display: flex; flex-direction: column; position: relative; }
+  .price-card.popular { background: var(--slate-950); color: #fff; border-color: var(--brand-500); box-shadow: 0 20px 50px -20px rgba(4,120,87,.45); }
+  .pop-tag { position: absolute; top: -11px; left: 24px; background: var(--brand-500); color: #fff; font-size: 10px; font-weight: 800; text-transform: uppercase; padding: 4px 10px; border-radius: 999px; letter-spacing: .06em; }
+  .price-val { font-size: 36px; font-weight: 900; margin: 16px 0 4px; }
+  .price-list { list-style: none; margin: 18px 0 24px; flex: 1; font-size: 13px; display: grid; gap: 9px; }
+  .price-list li::before { content: "✓ "; color: var(--brand-500); font-weight: 900; }
+  .faq-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; max-width: 920px; margin: 0 auto; }
+  .faq-item { background: #fff; border: 1px solid var(--slate-200); border-radius: 16px; padding: 20px; }
+  .faq-item h3 { font-size: 14px; font-weight: 800; margin-bottom: 6px; }
+  .faq-item p { font-size: 13px; color: var(--slate-600); }
+  footer { background: var(--slate-950); color: var(--slate-400); padding: 36px 20px; }
+  .foot-inner { max-width: 1200px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; font-size: 12px; }
+
+  /* Interactive App Shell */
+  #app-view { min-height: 100vh; display: flex; background: var(--slate-50); }
+  .sidebar {
+    width: 248px; flex-shrink: 0; background: var(--slate-950); color: var(--slate-300);
+    display: flex; flex-direction: column; position: sticky; top: 0; height: 100vh;
+  }
+  .sb-top { padding: 18px 18px 12px; display: flex; align-items: center; justify-content: space-between; }
+  .sb-org { margin: 0 14px 14px; background: var(--slate-900); border: 1px solid var(--slate-800); border-radius: 12px; padding: 10px 12px; font-size: 12px; }
+  .sb-org strong { display: block; color: #fff; font-size: 12px; }
+  .sb-org span { font-size: 10px; color: var(--brand-400); font-weight: 700; text-transform: uppercase; letter-spacing: .05em; }
+  .sb-nav { flex: 1; padding: 0 10px; display: flex; flex-direction: column; gap: 3px; }
+  .sb-btn {
+    width: 100%; border: none; background: transparent; color: var(--slate-400);
+    display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 11px;
+    font-size: 13px; font-weight: 600; cursor: pointer; text-align: left; transition: .12s;
+  }
+  .sb-btn:hover { background: var(--slate-900); color: #fff; }
+  .sb-btn.active { background: var(--brand-600); color: #fff; }
+  .sb-foot { border-top: 1px solid var(--slate-800); padding: 14px; display: grid; gap: 8px; }
+  .main-col { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .topbar {
+    position: sticky; top: 0; z-index: 30; background: rgba(255,255,255,.92); backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--slate-200); padding: 12px 24px;
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  }
+  .topbar-title h2 { font-size: 18px; font-weight: 800; }
+  .topbar-title p { font-size: 11px; color: var(--slate-500); }
+  .topbar-actions { display: flex; align-items: center; gap: 10px; }
+  .menu-toggle { display: none; }
+  .app-body { padding: 22px 24px; max-width: 1360px; width: 100%; margin: 0 auto; }
+
+  .card { background: #fff; border: 1px solid var(--slate-200); border-radius: var(--radius); padding: 18px; box-shadow: var(--shadow); }
+  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin-bottom: 18px; }
+  .kpi .k-lbl { font-size: 12px; color: var(--slate-500); font-weight: 600; }
+  .kpi .k-val { font-size: 26px; font-weight: 900; margin-top: 6px; letter-spacing: -0.02em; }
+  .kpi .k-sub { font-size: 11px; color: var(--slate-500); margin-top: 3px; }
+  .dash-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 16px; margin-bottom: 16px; }
+  .bar-chart { display: flex; align-items: flex-end; gap: 10px; height: 170px; padding-top: 16px; }
+  .bar-col { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 6px; height: 100%; justify-content: flex-end; }
+  .bar-fill { width: 100%; max-width: 44px; background: linear-gradient(180deg, var(--brand-500), var(--brand-700)); border-radius: 8px 8px 0 0; min-height: 6px; transition: height .3s; }
+  .bar-lbl { font-size: 11px; color: var(--slate-500); font-weight: 600; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  th { text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: var(--slate-500); padding: 10px 12px; border-bottom: 1px solid var(--slate-200); background: var(--slate-50); }
+  td { padding: 11px 12px; border-bottom: 1px solid var(--slate-100); vertical-align: middle; }
+  tr:hover td { background: var(--slate-50); }
+  .text-right { text-align: right; }
+  .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 10.5px; font-weight: 700; }
+  .b-ok { background: var(--brand-50); color: var(--brand-700); }
+  .b-warn { background: var(--amber-100); color: var(--amber-700); }
+  .b-bad { background: var(--rose-50); color: var(--rose-700); }
+  .b-slate { background: var(--slate-100); color: var(--slate-700); }
+
+  /* POS */
+  .pos-layout { display: grid; grid-template-columns: 1.55fr 1fr; gap: 18px; align-items: start; }
+  .med-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 12px; margin-top: 12px; }
+  .med-card { background: #fff; border: 1px solid var(--slate-200); border-radius: 15px; padding: 14px; display: flex; flex-direction: column; justify-content: space-between; gap: 10px; box-shadow: var(--shadow); }
+  .med-card:hover { border-color: var(--brand-400); }
+  .input {
+    width: 100%; border: 1px solid var(--slate-300); border-radius: 11px;
+    padding: 9px 12px; font-size: 13px; background: #fff; outline: none;
+  }
+  .input:focus { border-color: var(--brand-500); box-shadow: 0 0 0 3px rgba(16,185,129,.12); }
+  .cart-item { display: flex; align-items: center; justify-content: space-between; gap: 8px; background: var(--slate-50); border: 1px solid var(--slate-200); border-radius: 11px; padding: 9px 11px; font-size: 12px; }
+  .qty-box { display: flex; align-items: center; gap: 5px; }
+  .qty-btn { width: 24px; height: 24px; border-radius: 7px; border: 1px solid var(--slate-300); background: #fff; font-weight: 800; cursor: pointer; }
+  .pay-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 4px; }
+  .pay-btn { border: 1px solid var(--slate-200); background: #fff; border-radius: 9px; padding: 7px 4px; font-size: 11px; font-weight: 800; cursor: pointer; color: var(--slate-600); }
+  .pay-btn.active { background: var(--brand-600); color: #fff; border-color: var(--brand-600); }
+
+  /* Modal */
+  .modal-bg { position: fixed; inset: 0; z-index: 60; background: rgba(2,6,23,.6); backdrop-filter: blur(4px); display: flex; align-items: center; justify-content: center; padding: 16px; }
+  .modal { background: #fff; border-radius: 18px; width: 100%; max-width: 440px; max-height: 90vh; overflow-y: auto; box-shadow: 0 24px 60px rgba(0,0,0,.3); }
+  .modal-head { display: flex; justify-content: space-between; align-items: center; padding: 14px 18px; border-bottom: 1px solid var(--slate-100); font-weight: 800; font-size: 14px; }
+  .modal-body { padding: 18px; }
+  .receipt { font-family: "Courier New", monospace; font-size: 12px; color: #111; }
+  .r-line { display: flex; justify-content: space-between; margin: 3px 0; }
+  .r-hr { border-top: 1px dashed #cbd5e1; margin: 9px 0; }
+
+  .toast {
+    position: fixed; right: 20px; bottom: 20px; z-index: 70;
+    background: var(--slate-900); color: #fff; padding: 11px 16px;
+    border-radius: 12px; font-size: 12.5px; font-weight: 600; box-shadow: 0 12px 30px rgba(0,0,0,.25);
+  }
+  .overflow-x { overflow-x: auto; }
+  .row-gap { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .space-between { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  label.lbl { display: block; font-size: 11.5px; font-weight: 700; color: var(--slate-600); margin-bottom: 4px; }
+
+  @media (max-width: 960px) {
+    .dash-grid, .pos-layout { grid-template-columns: 1fr; }
+    .sidebar { position: fixed; left: -260px; z-index: 50; transition: left .2s; }
+    .sidebar.open { left: 0; }
+    .menu-toggle { display: inline-flex; }
+    .nav-links { display: none; }
+  }
+  @media print {
+    body * { visibility: hidden; }
+    #receipt-print, #receipt-print * { visibility: visible; }
+    #receipt-print { position: fixed; left: 0; top: 0; width: 80mm; padding: 4mm; background: #fff; color: #000; }
+  }
 </style>
 </head>
 <body>
-<header>
-  <div class="logo sans"><span class="mark">+</span> MediCore</div>
-  <h1>One platform for your whole pharmacy</h1>
-  <p class="sub">An open-source healthcare and pharmacy management ecosystem:
-  Android point of sale, Spring Boot API, PostgreSQL and a web dashboard,
-  maintained release by release like a real product.</p>
-  <div class="cta sans">
-    <a class="primary" href="https://github.com/rohan-rusho/medicore">View on GitHub</a>
-    <a class="ghost" href="https://github.com/rohan-rusho/medicore/blob/main/docs/roadmap.md">See the roadmap</a>
-  </div>
-  <div class="stack sans">
-    <span>Kotlin + Compose</span><span>Spring Boot</span><span>PostgreSQL</span>
-    <span>Redis</span><span>Next.js</span><span>Docker</span><span>GitHub Actions</span>
-  </div>
-</header>
-<main>
-  <div class="grid sans">
-    <div class="card"><span class="tag">v0.2</span><h2>Inventory</h2>
-      <p>Stock, batch and expiry tracking, medicine search by name, alternative suggestions and location tracking.</p></div>
-    <div class="card"><span class="tag">v0.3</span><h2>Pharmacy POS</h2>
-      <p>Fast billing at the counter with barcode scanning, discounts and printed receipts.</p></div>
-    <div class="card"><span class="tag">v0.4</span><h2>Business</h2>
-      <p>Suppliers, purchase orders, customers, employees and prescription records.</p></div>
-    <div class="card"><span class="tag">v0.5</span><h2>Analytics</h2>
-      <p>Sales, profit and inventory insights, low stock and expiry alerts.</p></div>
-    <div class="card"><span class="tag">v0.6</span><h2>Enterprise</h2>
-      <p>Multi-branch synchronisation, audit logs and advanced permissions.</p></div>
-    <div class="card"><span class="tag">v0.1 live</span><h2>Foundation</h2>
-      <p>JWT authentication, Flyway schema, Docker stack, CI for backend, web and Android.</p></div>
-  </div>
 
-  <section class="roadmap sans">
-    <h2>Roadmap</h2>
-    <div class="step"><span class="v">v0.1</span><span><strong>Foundation</strong> - monorepo, auth, schema, Docker, CI <span class="done">done</span></span></div>
-    <div class="step"><span class="v">v0.2</span><span><strong>Inventory</strong> - products, batches, expiry dates</span></div>
-    <div class="step"><span class="v">v0.3</span><span><strong>POS</strong> - barcode scanner, cart, billing, receipts</span></div>
-    <div class="step"><span class="v">v0.4</span><span><strong>Business</strong> - suppliers, purchase orders, customers, employees</span></div>
-    <div class="step"><span class="v">v0.5</span><span><strong>Dashboard</strong> - analytics and reports</span></div>
-    <div class="step"><span class="v">v0.6</span><span><strong>Enterprise</strong> - multi-branch, audit logs, permissions</span></div>
-    <div class="step"><span class="v">v1.0</span><span><strong>Production</strong> - full tests, deployment, security review</span></div>
+<!-- ==================== LANDING VIEW ==================== -->
+<div id="landing-view">
+  <header class="nav">
+    <div class="nav-inner">
+      <div class="logo">
+        <svg viewBox="0 0 40 40" fill="none"><rect width="40" height="40" rx="11" fill="#059669"/><path d="M17 10.5C17 9.67 17.67 9 18.5 9H21.5C22.33 9 23 9.67 23 10.5V17H29.5C30.33 17 31 17.67 31 18.5V21.5C31 22.33 30.33 23 29.5 23H23V29.5C23 30.33 22.33 31 21.5 31H18.5C17.67 31 17 30.33 17 29.5V23H10.5C9.67 23 9 22.33 9 21.5V18.5C9 17.67 9.67 17 10.5 17H17V10.5Z" fill="#fff"/><path d="M11 20.5H15.5L17.5 16L20.5 24.5L23 18.5L24.5 20.5H29" stroke="#059669" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span>Medi<span class="core">Core</span></span>
+      </div>
+      <nav class="nav-links">
+        <a href="#features">Features</a>
+        <a href="#pricing">Pricing</a>
+        <a href="#faq">FAQ</a>
+        <a href="https://github.com/rohan-rusho/medicore" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+      <div class="row-gap">
+        <button class="btn btn-ghost btn-sm" onclick="openApp('dashboard')">Live Demo</button>
+        <button class="btn btn-primary btn-sm" onclick="openApp('pos')">Launch POS</button>
+      </div>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="hero-badge"><span class="dot"></span> Interactive Live Edition — Works Instantly in Browser</div>
+    <h1>Run your entire pharmacy <span>in real time</span></h1>
+    <p>Lightning-fast POS billing, automatic FEFO expiry control, instant generic alternatives, Cash/bKash/Nagad/Card &amp; customer due ledger, 80mm thermal receipts, and live profit dashboards.</p>
+    <div class="hero-cta">
+      <button class="btn btn-primary" onclick="openApp('dashboard')">Open Live Pharmacy App →</button>
+      <button class="btn btn-ghost" onclick="openApp('pos')">Try POS Terminal</button>
+    </div>
+    <div class="hero-meta">
+      <span>✓ Automatic FEFO batch picking</span>
+      <span>✓ Same-generic alternative finder</span>
+      <span>✓ Full offline-ready browser persistence</span>
+    </div>
+
+    <div class="preview-wrap">
+      <div class="preview-inner">
+        <div class="preview-top">
+          <span>MediCore Model Pharmacy — Dhanmondi Main Branch</span>
+          <span class="live-pill"><span class="dot"></span> LIVE SYNC</span>
+        </div>
+        <div class="kpi-row" id="hero-kpis"></div>
+      </div>
+    </div>
   </section>
-</main>
-<footer class="sans">
-  Built and maintained by <a href="https://github.com/rohan-rusho">Md. Rohan Islam</a> · MIT License
-</footer>
+
+  <section id="features" class="section section-alt">
+    <div class="sec-head">
+      <div class="sec-kicker">Built for real pharmacy counters</div>
+      <h2>Everything you need to run and sell</h2>
+    </div>
+    <div class="grid-3">
+      <div class="feat-card"><div class="feat-icon">🛒</div><h3>Lightning-Fast Web POS</h3><p>Search brand, generic, or barcode. Supports discounts, VAT, customer due (baki), and Cash, bKash, Nagad, or Card checkout.</p></div>
+      <div class="feat-card"><div class="feat-icon">⏱</div><h3>Automatic FEFO Expiry</h3><p>First-Expired, First-Out batch deduction runs automatically on every sale with 30/90-day expiry countdown alerts.</p></div>
+      <div class="feat-card"><div class="feat-icon">⇄</div><h3>Generic Alternative Finder</h3><p>Out of a brand? Instantly switch to an in-stock medicine with the exact same generic formula in one click.</p></div>
+      <div class="feat-card"><div class="feat-icon">📊</div><h3>Live Profit Analytics</h3><p>Revenue, gross profit, 7-day trend chart, payment method mix, and top-moving medicines update instantly after each bill.</p></div>
+      <div class="feat-card"><div class="feat-icon">🧾</div><h3>80mm Thermal Receipts</h3><p>One-click print-ready invoices formatted cleanly for standard 58mm/80mm pharmacy counter thermal printers.</p></div>
+      <div class="feat-card"><div class="feat-icon">🏢</div><h3>Multi-Branch SaaS Ready</h3><p>Backed by Spring Boot 3, PostgreSQL + Flyway, Redis, WebSockets, and Docker Compose for production multi-tenant deployment.</p></div>
+    </div>
+  </section>
+
+  <section id="pricing" class="section">
+    <div class="sec-head">
+      <div class="sec-kicker">Transparent Pricing</div>
+      <h2>Plans that grow with your pharmacy</h2>
+      <div class="curr-toggle">
+        <button id="curr-bdt" class="active" onclick="setPricingCurrency('BDT')">BDT (৳)</button>
+        <button id="curr-usd" onclick="setPricingCurrency('USD')">USD ($)</button>
+      </div>
+    </div>
+    <div class="grid-3">
+      <div class="price-card">
+        <h3>Starter</h3>
+        <div class="price-val tabular" data-bdt="৳990" data-usd="$9">৳990</div>
+        <div style="font-size:12px;color:var(--slate-500)">per month</div>
+        <ul class="price-list">
+          <li>1 branch &amp; up to 3 staff accounts</li>
+          <li>Unlimited medicines &amp; FEFO batches</li>
+          <li>POS + 80mm thermal receipts</li>
+          <li>Low-stock &amp; expiry warnings</li>
+          <li>Daily sales &amp; profit summary</li>
+        </ul>
+        <button class="btn btn-dark" onclick="openApp('dashboard')">Start Free Demo</button>
+      </div>
+      <div class="price-card popular">
+        <span class="pop-tag">Most Popular</span>
+        <h3>Growth</h3>
+        <div class="price-val tabular" data-bdt="৳2,490" data-usd="$24">৳2,490</div>
+        <div style="font-size:12px;color:var(--slate-400)">per month</div>
+        <ul class="price-list">
+          <li>Up to 3 branches &amp; 15 staff seats</li>
+          <li>Real-time WebSocket live dashboard</li>
+          <li>Generic alternative finder</li>
+          <li>Customer due ledger &amp; suppliers</li>
+          <li>Full audit trail &amp; CSV exports</li>
+        </ul>
+        <button class="btn btn-primary" onclick="openApp('pos')">Try Growth Live</button>
+      </div>
+      <div class="price-card">
+        <h3>Enterprise</h3>
+        <div class="price-val tabular" data-bdt="৳5,900" data-usd="$59">৳5,900</div>
+        <div style="font-size:12px;color:var(--slate-500)">per month</div>
+        <ul class="price-list">
+          <li>Unlimited branches &amp; staff</li>
+          <li>Self-hosted Docker deployment</li>
+          <li>White-label branding rights</li>
+          <li>Role-based security &amp; API access</li>
+          <li>Priority onboarding support</li>
+        </ul>
+        <a class="btn btn-dark" href="https://github.com/rohan-rusho/medicore" target="_blank" rel="noopener">View Source &amp; Deploy</a>
+      </div>
+    </div>
+  </section>
+
+  <section id="faq" class="section section-alt">
+    <div class="sec-head">
+      <div class="sec-kicker">FAQ</div>
+      <h2>Common questions</h2>
+    </div>
+    <div class="faq-grid">
+      <div class="faq-item"><h3>Does this live page really save my sales &amp; stock?</h3><p>Yes. Every sale, new medicine, batch receipt, customer due payment, and setting persists automatically in your browser. Reset anytime in Settings.</p></div>
+      <div class="faq-item"><h3>Does it support bKash, Nagad, Card &amp; due (baki)?</h3><p>Yes. Select Cash, bKash, Nagad, or Card at checkout and enter a partial amount received to track the remaining due on any customer.</p></div>
+      <div class="faq-item"><h3>How does FEFO expiry protection work?</h3><p>When completing a sale, MediCore deducts quantity automatically from the earliest-expiring non-expired batch first.</p></div>
+      <div class="faq-item"><h3>How do I deploy the full multi-user server?</h3><p>Clone the repository and run <code>docker compose up --build</code> to launch PostgreSQL, Redis, the Spring Boot WebSocket API, and the Next.js dashboard.</p></div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="foot-inner">
+      <div class="logo dark">
+        <svg viewBox="0 0 40 40" fill="none" style="width:26px;height:26px"><rect width="40" height="40" rx="11" fill="#10b981"/><path d="M17 10.5C17 9.67 17.67 9 18.5 9H21.5C22.33 9 23 9.67 23 10.5V17H29.5C30.33 17 31 17.67 31 18.5V21.5C31 22.33 30.33 23 29.5 23H23V29.5C23 30.33 22.33 31 21.5 31H18.5C17.67 31 17 30.33 17 29.5V23H10.5C9.67 23 9 22.33 9 21.5V18.5C9 17.67 9.67 17 10.5 17H17V10.5Z" fill="#fff"/></svg>
+        <span>Medi<span class="core">Core</span></span>
+      </div>
+      <span>© 2026 MediCore Pharmacy OS · Built by <a href="https://github.com/rohan-rusho" style="color:#6ee7b7">Md. Rohan Islam</a></span>
+      <button class="btn btn-primary btn-sm" onclick="openApp('dashboard')">Open App</button>
+    </div>
+  </footer>
+</div>
+
+<!-- ==================== INTERACTIVE APP VIEW ==================== -->
+<div id="app-view" class="hidden">
+  <aside class="sidebar" id="sidebar">
+    <div class="sb-top">
+      <div class="logo dark" style="cursor:pointer" onclick="goLanding()">
+        <svg viewBox="0 0 40 40" fill="none"><rect width="40" height="40" rx="11" fill="#10b981"/><path d="M17 10.5C17 9.67 17.67 9 18.5 9H21.5C22.33 9 23 9.67 23 10.5V17H29.5C30.33 17 31 17.67 31 18.5V21.5C31 22.33 30.33 23 29.5 23H23V29.5C23 30.33 22.33 31 21.5 31H18.5C17.67 31 17 30.33 17 29.5V23H10.5C9.67 23 9 22.33 9 21.5V18.5C9 17.67 9.67 17 10.5 17H17V10.5Z" fill="#fff"/></svg>
+        <span>Medi<span class="core">Core</span></span>
+      </div>
+    </div>
+    <div class="sb-org">
+      <strong id="sb-org-name">MediCore Model Pharmacy</strong>
+      <span id="sb-org-plan">GROWTH · LIVE DEMO</span>
+    </div>
+    <nav class="sb-nav">
+      <button class="sb-btn" data-tab="dashboard" onclick="switchTab('dashboard')">📊 Live Overview</button>
+      <button class="sb-btn" data-tab="pos" onclick="switchTab('pos')">🛒 POS Terminal</button>
+      <button class="sb-btn" data-tab="inventory" onclick="switchTab('inventory')">📦 Inventory &amp; Batches</button>
+      <button class="sb-btn" data-tab="sales" onclick="switchTab('sales')">🧾 Sales &amp; Invoices</button>
+      <button class="sb-btn" data-tab="suppliers" onclick="switchTab('suppliers')">🚚 Suppliers</button>
+      <button class="sb-btn" data-tab="customers" onclick="switchTab('customers')">👥 Customers &amp; Dues</button>
+      <button class="sb-btn" data-tab="settings" onclick="switchTab('settings')">⚙️ Settings</button>
+    </nav>
+    <div class="sb-foot">
+      <button class="btn btn-ghost btn-sm" style="background:var(--slate-900);color:#e2e8f0;border-color:var(--slate-800)" onclick="goLanding()">← Back to Website</button>
+    </div>
+  </aside>
+
+  <div class="main-col">
+    <div class="topbar">
+      <div class="row-gap">
+        <button class="btn btn-ghost btn-sm menu-toggle" onclick="toggleSidebar()">☰</button>
+        <div class="topbar-title">
+          <h2 id="page-title">Live Overview</h2>
+          <p id="page-sub">Real-time sales, profit margin, stock health &amp; expiry control</p>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <span class="live-pill" style="background:var(--brand-50);color:var(--brand-700);border-color:var(--brand-200)"><span class="dot" style="background:var(--brand-500)"></span> LIVE</span>
+        <button class="btn btn-primary btn-sm" onclick="switchTab('pos')">+ New Sale</button>
+      </div>
+    </div>
+    <div class="app-body" id="app-body"></div>
+  </div>
+</div>
+
+<div id="modal-root"></div>
+<div id="toast" class="toast hidden"></div>
+
+<script>
+const STORAGE_KEY = "medicore_live_state_v2";
+
+function isoPlusDays(days) {
+  const d = new Date(Date.now() + days * 86400000);
+  return d.toISOString().slice(0, 10);
+}
+function todayStr() { return new Date().toISOString().slice(0, 10); }
+
+function defaultState() {
+  return {
+    org: {
+      name: "MediCore Model Pharmacy",
+      branch: "Dhanmondi Main",
+      currency: "BDT",
+      symbol: "৳",
+      taxRate: 0,
+      phone: "+880 1711-000111",
+      address: "House 24, Road 7, Dhanmondi, Dhaka",
+      plan: "GROWTH"
+    },
+    suppliers: [
+      { id: "s1", name: "Square Pharmaceuticals", contact: "Kamrul Islam", phone: "+880 2-8833047", address: "Mohakhali, Dhaka" },
+      { id: "s2", name: "Beximco Pharma", contact: "Nusrat Jahan", phone: "+880 2-58611001", address: "Dhanmondi, Dhaka" },
+      { id: "s3", name: "Incepta Pharmaceuticals", contact: "Mahmudul Hasan", phone: "+880 2-8891688", address: "Tejgaon, Dhaka" },
+      { id: "s4", name: "Renata Limited", contact: "Rafiqul Karim", phone: "+880 2-8001450", address: "Mirpur, Dhaka" }
+    ],
+    medicines: [
+      { id: "m1", brand: "Napa Extra", generic: "Paracetamol + Caffeine", strength: "500mg+65mg", form: "Tablet", manufacturer: "Beximco Pharma", rack: "A-1", barcode: "89411001001", price: 3.00, cost: 2.25, reorder: 40, batches: [{ id: "b1", no: "BX-2601", qty: 220, exp: isoPlusDays(310) }] },
+      { id: "m2", brand: "Ace Plus", generic: "Paracetamol + Caffeine", strength: "500mg+65mg", form: "Tablet", manufacturer: "Square Pharma", rack: "A-1", barcode: "89411001002", price: 3.00, cost: 2.20, reorder: 30, batches: [{ id: "b2", no: "SQ-2602", qty: 180, exp: isoPlusDays(420) }] },
+      { id: "m3", brand: "Seclo 20", generic: "Omeprazole", strength: "20mg", form: "Capsule", manufacturer: "Square Pharma", rack: "B-2", barcode: "89411001003", price: 6.00, cost: 4.50, reorder: 50, batches: [{ id: "b3", no: "SQ-2603", qty: 18, exp: isoPlusDays(22) }, { id: "b4", no: "SQ-2619", qty: 140, exp: isoPlusDays(360) }] },
+      { id: "m4", brand: "Losectil 20", generic: "Omeprazole", strength: "20mg", form: "Capsule", manufacturer: "Eskayef Pharma", rack: "B-3", barcode: "89411001005", price: 6.00, cost: 4.40, reorder: 25, batches: [{ id: "b5", no: "SK-2605", qty: 95, exp: isoPlusDays(480) }] },
+      { id: "m5", brand: "Sergel 20", generic: "Esomeprazole", strength: "20mg", form: "Capsule", manufacturer: "Healthcare Pharma", rack: "B-2", barcode: "89411001004", price: 7.00, cost: 5.30, reorder: 40, batches: [{ id: "b6", no: "HC-2604", qty: 15, exp: isoPlusDays(270) }] },
+      { id: "m6", brand: "Maxpro 20", generic: "Esomeprazole", strength: "20mg", form: "Capsule", manufacturer: "Renata Limited", rack: "B-4", barcode: "89411001010", price: 7.00, cost: 5.25, reorder: 30, batches: [{ id: "b7", no: "RN-2610", qty: 110, exp: isoPlusDays(300) }] },
+      { id: "m7", brand: "Fexo 120", generic: "Fexofenadine", strength: "120mg", form: "Tablet", manufacturer: "Square Pharma", rack: "C-1", barcode: "89411001006", price: 9.00, cost: 6.80, reorder: 30, batches: [{ id: "b8", no: "SQ-2606", qty: 60, exp: isoPlusDays(18) }] },
+      { id: "m8", brand: "Alatrol", generic: "Cetirizine", strength: "10mg", form: "Tablet", manufacturer: "Square Pharma", rack: "C-2", barcode: "89411001007", price: 3.50, cost: 2.50, reorder: 25, batches: [{ id: "b9", no: "SQ-2607", qty: 160, exp: isoPlusDays(330) }] },
+      { id: "m9", brand: "Monas 10", generic: "Montelukast", strength: "10mg", form: "Tablet", manufacturer: "ACME Pharma", rack: "C-3", barcode: "89411001008", price: 17.50, cost: 13.20, reorder: 20, batches: [{ id: "b10", no: "AC-2608", qty: 75, exp: isoPlusDays(240) }] },
+      { id: "m10", brand: "Bizoran 5/20", generic: "Amlodipine + Olmesartan", strength: "5/20mg", form: "Tablet", manufacturer: "Beximco Pharma", rack: "D-1", barcode: "89411001009", price: 18.00, cost: 13.80, reorder: 20, batches: [{ id: "b11", no: "BX-2609", qty: 14, exp: isoPlusDays(450) }] },
+      { id: "m11", brand: "Zimax 500", generic: "Azithromycin", strength: "500mg", form: "Tablet", manufacturer: "Square Pharma", rack: "E-1", barcode: "89411001011", price: 35.00, cost: 26.50, reorder: 20, batches: [{ id: "b12", no: "SQ-2611", qty: 48, exp: isoPlusDays(390) }] }
+    ],
+    customers: [
+      { id: "c1", name: "Abdul Karim", phone: "+880 1712-345678", address: "Dhanmondi 15", spent: 4250, due: 350 },
+      { id: "c2", name: "Sabina Yasmin", phone: "+880 1819-987654", address: "Kalabagan", spent: 1820, due: 0 }
+    ],
+    sales: [
+      { id: "sl7", invoiceNo: "MC-DEMO-007", customer: "Abdul Karim", method: "CASH", date: isoPlusDays(0), subtotal: 960, discount: 0, tax: 0, total: 960, cost: 720, paid: 960, due: 0, items: [{ name: "Seclo 20 20mg", batch: "SQ-2619", qty: 60, price: 6, total: 360 }, { name: "Napa Extra 500mg+65mg", batch: "BX-2601", qty: 200, price: 3, total: 600 }] },
+      { id: "sl6", invoiceNo: "MC-DEMO-006", customer: "Sabina Yasmin", method: "BKASH", date: isoPlusDays(-1), subtotal: 1200, discount: 0, tax: 0, total: 1200, cost: 900, paid: 1200, due: 0, items: [{ name: "Maxpro 20 20mg", batch: "RN-2610", qty: 100, price: 7, total: 700 }, { name: "Zimax 500", batch: "SQ-2611", qty: 10, price: 35, total: 350 }, { name: "Alatrol", batch: "SQ-2607", qty: 40, price: 3.5, total: 140 }] },
+      { id: "sl5", invoiceNo: "MC-DEMO-005", customer: "Walk-in Customer", method: "NAGAD", date: isoPlusDays(-2), subtotal: 840, discount: 0, tax: 0, total: 840, cost: 630, paid: 840, due: 0, items: [{ name: "Monas 10", batch: "AC-2608", qty: 48, price: 17.5, total: 840 }] },
+      { id: "sl4", invoiceNo: "MC-DEMO-004", customer: "Abdul Karim", method: "CARD", date: isoPlusDays(-3), subtotal: 720, discount: 0, tax: 0, total: 720, cost: 540, paid: 720, due: 0, items: [{ name: "Fexo 120", batch: "SQ-2606", qty: 80, price: 9, total: 720 }] },
+      { id: "sl3", invoiceNo: "MC-DEMO-003", customer: "Walk-in Customer", method: "CASH", date: isoPlusDays(-4), subtotal: 630, discount: 0, tax: 0, total: 630, cost: 470, paid: 630, due: 0, items: [{ name: "Seclo 20", batch: "SQ-2619", qty: 105, price: 6, total: 630 }] },
+      { id: "sl2", invoiceNo: "MC-DEMO-002", customer: "Sabina Yasmin", method: "BKASH", date: isoPlusDays(-5), subtotal: 790, discount: 0, tax: 0, total: 790, cost: 590, paid: 790, due: 0, items: [{ name: "Napa Extra", batch: "BX-2601", qty: 120, price: 3, total: 360 }] },
+      { id: "sl1", invoiceNo: "MC-DEMO-001", customer: "Walk-in Customer", method: "CASH", date: isoPlusDays(-6), subtotal: 520, discount: 0, tax: 0, total: 520, cost: 385, paid: 520, due: 0, items: [{ name: "Ace Plus", batch: "SQ-2602", qty: 80, price: 3, total: 240 }] }
+    ]
+  };
+}
+
+let state = loadState();
+let currentTab = "dashboard";
+let cart = [];
+let posQuery = "";
+let posMethod = "CASH";
+let posCustomer = "";
+let posDiscount = 0;
+let posPaid = "";
+let invQuery = "";
+let invFilter = "all";
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) return JSON.parse(raw);
+  } catch (e) {}
+  return defaultState();
+}
+function saveState() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+  renderHeroKpis();
+}
+function money(n) {
+  const v = Number(n || 0);
+  return state.org.symbol + v.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+function medStock(m) { return m.batches.reduce((s, b) => s + Number(b.qty || 0), 0); }
+function nearestExp(m) {
+  const active = m.batches.filter(b => b.qty > 0).map(b => b.exp).sort();
+  return active[0] || null;
+}
+function daysUntil(dateStr) {
+  if (!dateStr) return null;
+  return Math.ceil((new Date(dateStr).getTime() - Date.now()) / 86400000);
+}
+function esc(s) {
+  return String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+}
+function toast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.classList.remove("hidden");
+  clearTimeout(window.__t);
+  window.__t = setTimeout(() => el.classList.add("hidden"), 2600);
+}
+function setPricingCurrency(c) {
+  document.getElementById("curr-bdt").classList.toggle("active", c === "BDT");
+  document.getElementById("curr-usd").classList.toggle("active", c === "USD");
+  document.querySelectorAll(".price-val").forEach(el => {
+    el.textContent = c === "BDT" ? el.dataset.bdt : el.dataset.usd;
+  });
+}
+function computeMetrics() {
+  const td = todayStr();
+  const todaySales = state.sales.filter(s => s.date === td);
+  const todayRev = todaySales.reduce((a, s) => a + s.total, 0);
+  const todayProfit = todaySales.reduce((a, s) => a + (s.total - (s.tax || 0) - (s.cost || 0)), 0);
+  const lowStock = state.medicines.filter(m => medStock(m) <= m.reorder).length;
+  let expSoon = 0, invVal = 0;
+  state.medicines.forEach(m => m.batches.forEach(b => {
+    if (b.qty > 0) {
+      invVal += b.qty * m.price;
+      const d = daysUntil(b.exp);
+      if (d !== null && d <= 30) expSoon++;
+    }
+  }));
+  return { todayRev, todayProfit, todayBills: todaySales.length, lowStock, expSoon, invVal };
+}
+function renderHeroKpis() {
+  const k = computeMetrics();
+  const el = document.getElementById("hero-kpis");
+  if (!el) return;
+  el.innerHTML = [
+    ["Today's Revenue", money(k.todayRev), k.todayBills + " bill(s) completed", "#34d399"],
+    ["Gross Profit", money(k.todayProfit), (k.todayRev > 0 ? ((k.todayProfit/k.todayRev)*100).toFixed(1) : "0.0") + "% margin", "#5eead4"],
+    ["Low Stock Items", String(k.lowStock), "of " + state.medicines.length + " active SKUs", "#fcd34d"],
+    ["Expiring ≤ 30 Days", k.expSoon + " Batches", "FEFO auto-prioritized", "#fda4af"]
+  ].map(([l,v,s,c]) => `<div class="preview-kpi"><div class="lbl">${l}</div><div class="val tabular" style="color:${c}">${v}</div><div class="sub">${s}</div></div>`).join("");
+}
+
+function openApp(tab) {
+  document.getElementById("landing-view").classList.add("hidden");
+  document.getElementById("app-view").classList.remove("hidden");
+  switchTab(tab || "dashboard");
+  window.scrollTo(0, 0);
+}
+function goLanding() {
+  document.getElementById("app-view").classList.add("hidden");
+  document.getElementById("landing-view").classList.remove("hidden");
+  window.scrollTo(0, 0);
+}
+function toggleSidebar() {
+  document.getElementById("sidebar").classList.toggle("open");
+}
+
+const TAB_META = {
+  dashboard: ["Live Overview", "Real-time sales, profit margin, stock health & expiry control"],
+  pos: ["POS Terminal", "FEFO batch deduction · Generic alternatives · 80mm thermal receipt"],
+  inventory: ["Inventory & Batches", "Stock levels, rack locations & expiry countdowns"],
+  sales: ["Sales & Invoices", "Invoice history with one-click thermal reprint"],
+  suppliers: ["Suppliers", "Pharmaceutical distributors & manufacturers"],
+  customers: ["Customers & Dues", "Customer purchase history & credit (baki) ledger"],
+  settings: ["Settings", "Pharmacy profile, currency, tax & demo data reset"]
+};
+
+function switchTab(tab) {
+  currentTab = tab;
+  document.getElementById("sidebar").classList.remove("open");
+  document.querySelectorAll(".sb-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
+  document.getElementById("page-title").textContent = TAB_META[tab][0];
+  document.getElementById("page-sub").textContent = TAB_META[tab][1];
+  document.getElementById("sb-org-name").textContent = state.org.name;
+  document.getElementById("sb-org-plan").textContent = state.org.plan + " · LIVE DEMO";
+  renderTab();
+}
+
+function renderTab() {
+  const body = document.getElementById("app-body");
+  if (currentTab === "dashboard") return renderDashboard(body);
+  if (currentTab === "pos") return renderPos(body);
+  if (currentTab === "inventory") return renderInventory(body);
+  if (currentTab === "sales") return renderSales(body);
+  if (currentTab === "suppliers") return renderSuppliers(body);
+  if (currentTab === "customers") return renderCustomers(body);
+  if (currentTab === "settings") return renderSettings(body);
+}
+
+function renderDashboard(body) {
+  const k = computeMetrics();
+  const days = [];
+  for (let i = 6; i >= 0; i--) {
+    const dt = isoPlusDays(-i);
+    const rev = state.sales.filter(s => s.date === dt).reduce((a, s) => a + s.total, 0);
+    days.push({ label: dt.slice(5), rev });
+  }
+  const maxRev = Math.max(...days.map(d => d.rev), 1);
+
+  const byMethod = {};
+  state.sales.forEach(s => { byMethod[s.method] = (byMethod[s.method] || 0) + s.total; });
+
+  body.innerHTML = `
+    <div class="kpis">
+      <div class="card kpi"><div class="k-lbl">Today's Revenue</div><div class="k-val tabular" style="color:var(--brand-700)">${money(k.todayRev)}</div><div class="k-sub">${k.todayBills} bill(s) completed today</div></div>
+      <div class="card kpi"><div class="k-lbl">Today's Gross Profit</div><div class="k-val tabular" style="color:#0f766e">${money(k.todayProfit)}</div><div class="k-sub">${k.todayRev > 0 ? ((k.todayProfit/k.todayRev)*100).toFixed(1) : "0.0"}% margin</div></div>
+      <div class="card kpi" style="cursor:pointer" onclick="switchTab('inventory')"><div class="k-lbl">Low Stock Items</div><div class="k-val tabular" style="color:${k.lowStock ? 'var(--amber-700)' : 'var(--slate-900)'}">${k.lowStock}</div><div class="k-sub">of ${state.medicines.length} active medicines</div></div>
+      <div class="card kpi" style="cursor:pointer" onclick="switchTab('inventory')"><div class="k-lbl">Expiring in 30 Days</div><div class="k-val tabular" style="color:${k.expSoon ? 'var(--rose-600)' : 'var(--slate-900)'}">${k.expSoon}</div><div class="k-sub">Inventory value ${money(k.invVal)}</div></div>
+    </div>
+
+    <div class="dash-grid">
+      <div class="card">
+        <div class="space-between"><strong>7-Day Revenue Trend</strong><span class="badge b-ok">Live</span></div>
+        <div class="bar-chart">
+          ${days.map(d => `<div class="bar-col" title="${money(d.rev)}"><div class="bar-fill" style="height:${Math.round((d.rev/maxRev)*100)}%"></div><span class="bar-lbl">${d.label}</span></div>`).join("")}
+        </div>
+      </div>
+      <div class="card">
+        <strong>Payment Mix</strong>
+        <div style="margin-top:14px;display:grid;gap:10px">
+          ${Object.entries(byMethod).map(([m, amt]) => `<div class="space-between" style="background:var(--slate-50);padding:9px 12px;border-radius:10px;font-size:12.5px"><span class="badge b-slate">${esc(m)}</span><strong class="tabular">${money(amt)}</strong></div>`).join("") || "<p style='color:var(--slate-400);font-size:12px'>No sales yet</p>"}
+        </div>
+      </div>
+    </div>
+
+    <div class="card overflow-x">
+      <div class="space-between" style="margin-bottom:10px"><strong>Recent Live Sales</strong><button class="btn btn-ghost btn-sm" onclick="switchTab('sales')">View all</button></div>
+      <table>
+        <thead><tr><th>Invoice</th><th>Customer</th><th>Payment</th><th>Date</th><th class="text-right">Total</th></tr></thead>
+        <tbody>
+          ${state.sales.slice(0, 6).map(s => `<tr style="cursor:pointer" onclick="showReceipt('${s.id}')">
+            <td style="font-family:monospace;font-weight:700;color:var(--brand-700)">${esc(s.invoiceNo)}</td>
+            <td>${esc(s.customer)}</td>
+            <td><span class="badge b-slate">${esc(s.method)}</span></td>
+            <td>${esc(s.date)}</td>
+            <td class="text-right tabular"><strong>${money(s.total)}</strong></td>
+          </tr>`).join("")}
+        </tbody>
+      </table>
+    </div>
+  `;
+}
+
+function renderPos(body) {
+  const q = posQuery.trim().toLowerCase();
+  const list = state.medicines.filter(m =>
+    !q || m.brand.toLowerCase().includes(q) || m.generic.toLowerCase().includes(q) || (m.barcode||"").includes(q)
+  );
+  const subtotal = cart.reduce((s, i) => s + i.med.price * i.qty, 0);
+  const disc = Math.min(Math.max(Number(posDiscount) || 0, 0), subtotal);
+  const tax = ((subtotal - disc) * (Number(state.org.taxRate) || 0)) / 100;
+  const total = subtotal - disc + tax;
+  const paid = posPaid === "" ? total : Math.max(Number(posPaid) || 0, 0);
+  const due = Math.max(total - paid, 0);
+  const change = Math.max(paid - total, 0);
+
+  body.innerHTML = `
+    <div class="pos-layout">
+      <div>
+        <input id="pos-search" class="input" value="${esc(posQuery)}" placeholder="Search brand, generic name, or scan barcode + Enter..." oninput="posQuery=this.value;renderPosCards()" onkeydown="if(event.key==='Enter'){quickAddFirst();}">
+        <div class="med-grid" id="pos-cards">${renderPosCardsHtml(list)}</div>
+      </div>
+      <div class="card" style="position:sticky;top:76px">
+        <div class="space-between" style="margin-bottom:10px">
+          <strong>Current Bill (${cart.reduce((s,i)=>s+i.qty,0)})</strong>
+          ${cart.length ? `<button class="btn btn-danger btn-sm" onclick="cart=[];renderPos(document.getElementById('app-body'))">Clear</button>` : ""}
+        </div>
+        <div style="display:grid;gap:7px;max-height:240px;overflow-y:auto;margin-bottom:12px">
+          ${cart.length ? cart.map(i => `
+            <div class="cart-item">
+              <div style="min-width:0;flex:1"><div style="font-weight:700">${esc(i.med.brand)}</div><div style="font-size:11px;color:var(--slate-500)">${money(i.med.price)} × ${i.qty}</div></div>
+              <div class="qty-box">
+                <button class="qty-btn" onclick="updateCart('${i.med.id}', ${i.qty-1})">−</button>
+                <span class="tabular" style="min-width:22px;text-align:center;font-weight:700">${i.qty}</span>
+                <button class="qty-btn" onclick="updateCart('${i.med.id}', ${i.qty+1})">+</button>
+              </div>
+            </div>
+          `).join("") : `<div style="text-align:center;color:var(--slate-400);padding:26px 0;font-size:12px">Click "+ Add" on medicines to build a bill.</div>`}
+        </div>
+        <div class="form-grid" style="margin-bottom:10px">
+          <div><label class="lbl">Customer</label><select class="input" onchange="posCustomer=this.value">
+            <option value="">Walk-in Customer</option>
+            ${state.customers.map(c => `<option value="${c.id}" ${posCustomer===c.id?"selected":""}>${esc(c.name)}</option>`).join("")}
+          </select></div>
+          <div><label class="lbl">Discount (${state.org.symbol})</label><input class="input tabular" type="number" min="0" value="${posDiscount}" onchange="posDiscount=this.value;renderPos(document.getElementById('app-body'))"></div>
+        </div>
+        <label class="lbl">Payment Method</label>
+        <div class="pay-grid" style="margin-bottom:10px">
+          ${["CASH","BKASH","NAGAD","CARD"].map(m => `<button class="pay-btn ${posMethod===m?"active":""}" onclick="posMethod='${m}';renderPos(document.getElementById('app-body'))">${m}</button>`).join("")}
+        </div>
+        <label class="lbl">Amount Received (${state.org.symbol}) — blank = exact</label>
+        <input class="input tabular" type="number" min="0" value="${esc(posPaid)}" placeholder="${total.toFixed(2)}" onchange="posPaid=this.value;renderPos(document.getElementById('app-body'))" style="margin-bottom:12px">
+        <div style="background:var(--slate-50);border-radius:12px;padding:12px;font-size:12.5px;display:grid;gap:4px;margin-bottom:12px">
+          <div class="space-between"><span>Subtotal</span><span class="tabular">${money(subtotal)}</span></div>
+          ${disc > 0 ? `<div class="space-between" style="color:var(--brand-700)"><span>Discount</span><span class="tabular">-${money(disc)}</span></div>` : ""}
+          ${tax > 0 ? `<div class="space-between"><span>VAT (${state.org.taxRate}%)</span><span class="tabular">${money(tax)}</span></div>` : ""}
+          <div class="space-between" style="border-top:1px solid var(--slate-200);padding-top:6px;font-size:16px;font-weight:900"><span>Total</span><span class="tabular">${money(total)}</span></div>
+          ${due > 0 ? `<div class="space-between" style="color:var(--rose-600);font-weight:700"><span>Due</span><span class="tabular">${money(due)}</span></div>` : ""}
+          ${change > 0 ? `<div class="space-between" style="color:var(--brand-700);font-weight:700"><span>Change</span><span class="tabular">${money(change)}</span></div>` : ""}
+        </div>
+        <button class="btn btn-primary" style="width:100%;padding:12px" ${cart.length ? "" : "disabled"} onclick="completeSale()">Complete Sale · ${money(total)}</button>
+      </div>
+    </div>
+  `;
+}
+function renderPosCardsHtml(list) {
+  return list.map(m => {
+    const stk = medStock(m);
+    const exp = nearestExp(m);
+    const d = daysUntil(exp);
+    return `
+      <div class="med-card">
+        <div>
+          <div class="space-between" style="align-items:flex-start;flex-wrap:nowrap">
+            <div style="min-width:0"><div style="font-weight:800;font-size:13.5px">${esc(m.brand)}</div><div style="font-size:11px;color:var(--slate-500)">${esc(m.generic)} ${esc(m.strength)}</div></div>
+            <strong class="tabular" style="color:var(--brand-700);font-size:13px">${money(m.price)}</strong>
+          </div>
+          <div class="row-gap" style="margin-top:8px">
+            <span class="badge ${stk===0?'b-bad':stk<=m.reorder?'b-warn':'b-ok'}">${stk} in stock</span>
+            ${m.rack ? `<span class="badge b-slate">Rack ${esc(m.rack)}</span>` : ""}
+            ${d !== null && d <= 30 ? `<span class="badge b-bad">Exp ${d}d</span>` : ""}
+          </div>
+        </div>
+        <div class="row-gap" style="flex-wrap:nowrap">
+          <button class="btn btn-primary btn-sm" style="flex:1" ${stk<=0?"disabled":""} onclick="addToCart('${m.id}')">+ Add</button>
+          <button class="btn btn-ghost btn-sm" onclick="showAlts('${m.id}')">Alt</button>
+        </div>
+      </div>`;
+  }).join("") || `<p style="color:var(--slate-400);font-size:13px">No matching medicines.</p>`;
+}
+function renderPosCards() {
+  const q = posQuery.trim().toLowerCase();
+  const list = state.medicines.filter(m =>
+    !q || m.brand.toLowerCase().includes(q) || m.generic.toLowerCase().includes(q) || (m.barcode||"").includes(q)
+  );
+  const el = document.getElementById("pos-cards");
+  if (el) el.innerHTML = renderPosCardsHtml(list);
+}
+function quickAddFirst() {
+  const q = posQuery.trim().toLowerCase();
+  const list = state.medicines.filter(m =>
+    !q || m.brand.toLowerCase().includes(q) || m.generic.toLowerCase().includes(q) || (m.barcode||"").includes(q)
+  );
+  if (list.length === 1 && medStock(list[0]) > 0) {
+    addToCart(list[0].id);
+    posQuery = "";
+    renderPos(document.getElementById("app-body"));
+  }
+}
+function addToCart(id) {
+  const m = state.medicines.find(x => x.id === id);
+  if (!m) return;
+  const stk = medStock(m);
+  if (stk <= 0) return toast("Out of stock — check Alt generics!");
+  const existing = cart.find(i => i.med.id === id);
+  if (existing) {
+    if (existing.qty >= stk) return toast("Max available stock reached.");
+    existing.qty++;
+  } else cart.push({ med: m, qty: 1 });
+  renderPos(document.getElementById("app-body"));
+}
+function updateCart(id, nextQty) {
+  const i = cart.findIndex(x => x.med.id === id);
+  if (i < 0) return;
+  if (nextQty <= 0) cart.splice(i, 1);
+  else cart[i].qty = Math.min(nextQty, medStock(cart[i].med));
+  renderPos(document.getElementById("app-body"));
+}
+function showAlts(id) {
+  const t = state.medicines.find(m => m.id === id);
+  if (!t) return;
+  const alts = state.medicines.filter(m => m.id !== id && m.generic.toLowerCase() === t.generic.toLowerCase());
+  openModal("Generic Alternatives — " + t.generic, alts.length ? `
+    <div style="display:grid;gap:8px">${alts.map(a => `
+      <div class="space-between" style="border:1px solid var(--slate-200);border-radius:12px;padding:10px 12px">
+        <div><strong>${esc(a.brand)}</strong><div style="font-size:11px;color:var(--slate-500)">${esc(a.manufacturer)} · ${medStock(a)} in stock</div></div>
+        <button class="btn btn-primary btn-sm" ${medStock(a)<=0?"disabled":""} onclick="closeModal();addToCart('${a.id}')">${money(a.price)} · Add</button>
+      </div>`).join("")}</div>
+  ` : `<p style="font-size:13px;color:var(--slate-500);text-align:center;padding:14px 0">No other brands found with generic "${esc(t.generic)}".</p>`);
+}
+function completeSale() {
+  if (!cart.length) return;
+  const saleItems = [];
+  let subtotal = 0, totalCost = 0;
+
+  for (const line of cart) {
+    const med = state.medicines.find(m => m.id === line.med.id);
+    // FEFO: earliest expiry first
+    med.batches.sort((a, b) => a.exp.localeCompare(b.exp));
+    let rem = line.qty;
+    for (const b of med.batches) {
+      if (rem <= 0 || b.qty <= 0) continue;
+      const take = Math.min(rem, b.qty);
+      b.qty -= take;
+      rem -= take;
+      const lt = take * med.price;
+      subtotal += lt;
+      totalCost += take * med.cost;
+      saleItems.push({ name: med.brand + " " + (med.strength || ""), batch: b.no, qty: take, price: med.price, total: lt });
+    }
+  }
+  const disc = Math.min(Math.max(Number(posDiscount) || 0, 0), subtotal);
+  const tax = ((subtotal - disc) * (Number(state.org.taxRate) || 0)) / 100;
+  const total = subtotal - disc + tax;
+  const paid = posPaid === "" ? total : Math.max(Number(posPaid) || 0, 0);
+  const due = Math.max(total - paid, 0);
+  const cust = state.customers.find(c => c.id === posCustomer);
+  if (cust) {
+    cust.spent += total;
+    cust.due += due;
+  }
+  const inv = "MC-" + todayStr().replace(/-/g, "").slice(2) + "-" + String(state.sales.length + 1).padStart(4, "0");
+  const sale = {
+    id: "sl" + Date.now(),
+    invoiceNo: inv,
+    customer: cust ? cust.name : "Walk-in Customer",
+    method: posMethod,
+    date: todayStr(),
+    subtotal, discount: disc, tax, total, cost: totalCost, paid, due,
+    items: saleItems
+  };
+  state.sales.unshift(sale);
+  cart = []; posDiscount = 0; posPaid = "";
+  saveState();
+  renderPos(document.getElementById("app-body"));
+  toast("Sale " + inv + " completed!");
+  showReceipt(sale.id);
+}
+
+function showReceipt(saleId) {
+  const s = state.sales.find(x => x.id === saleId);
+  if (!s) return;
+  openModal("Invoice Receipt", `
+    <div id="receipt-print" class="receipt">
+      <div style="text-align:center">
+        <div style="font-weight:900;font-size:15px">${esc(state.org.name)}</div>
+        <div style="font-size:11px;color:#555">${esc(state.org.address)}</div>
+        <div style="font-weight:700;margin-top:4px">${esc(s.invoiceNo)}</div>
+        <div style="font-size:11px;color:#555">${esc(s.date)} · ${esc(s.method)}</div>
+      </div>
+      <div class="r-hr"></div>
+      <div class="r-line"><span>Customer:</span><strong>${esc(s.customer)}</strong></div>
+      <div class="r-hr"></div>
+      ${s.items.map(i => `<div style="margin-bottom:5px"><div style="font-weight:700">${esc(i.name)}</div><div class="r-line"><span>Batch ${esc(i.batch)} · ${i.qty}×${Number(i.price).toFixed(2)}</span><span>${money(i.total)}</span></div></div>`).join("")}
+      <div class="r-hr"></div>
+      <div class="r-line"><span>Subtotal</span><span>${money(s.subtotal)}</span></div>
+      ${s.discount > 0 ? `<div class="r-line"><span>Discount</span><span>-${money(s.discount)}</span></div>` : ""}
+      ${s.tax > 0 ? `<div class="r-line"><span>VAT</span><span>${money(s.tax)}</span></div>` : ""}
+      <div class="r-line" style="font-size:14px;font-weight:900;margin-top:4px"><span>TOTAL</span><span>${money(s.total)}</span></div>
+      <div class="r-line"><span>Paid</span><span>${money(s.paid)}</span></div>
+      ${s.due > 0 ? `<div class="r-line" style="color:#be123c;font-weight:700"><span>Due</span><span>${money(s.due)}</span></div>` : ""}
+      <div class="r-hr"></div>
+      <div style="text-align:center;font-size:10px;color:#666">Thank you! Powered by MediCore OS</div>
+    </div>
+    <div class="row-gap" style="margin-top:14px">
+      <button class="btn btn-primary" style="flex:1" onclick="window.print()">🖨 Print 80mm Receipt</button>
+      <button class="btn btn-ghost" onclick="closeModal()">Close</button>
+    </div>
+  `);
+}
+
+function renderInventory(body) {
+  const q = invQuery.trim().toLowerCase();
+  const rows = state.medicines.filter(m => {
+    const stk = medStock(m);
+    const d = daysUntil(nearestExp(m));
+    if (invFilter === "low" && stk > m.reorder) return false;
+    if (invFilter === "expiring" && !(d !== null && d <= 90)) return false;
+    return !q || m.brand.toLowerCase().includes(q) || m.generic.toLowerCase().includes(q) || (m.rack||"").toLowerCase().includes(q);
+  });
+  body.innerHTML = `
+    <div class="space-between" style="margin-bottom:14px">
+      <div class="row-gap">
+        <input class="input" style="width:240px" value="${esc(invQuery)}" placeholder="Search brand, generic, rack..." oninput="invQuery=this.value;renderInventory(document.getElementById('app-body'))">
+        <button class="btn btn-sm ${invFilter==='all'?'btn-dark':'btn-ghost'}" onclick="invFilter='all';renderInventory(document.getElementById('app-body'))">All (${state.medicines.length})</button>
+        <button class="btn btn-sm ${invFilter==='low'?'btn-dark':'btn-ghost'}" onclick="invFilter='low';renderInventory(document.getElementById('app-body'))">Low Stock</button>
+        <button class="btn btn-sm ${invFilter==='expiring'?'btn-dark':'btn-ghost'}" onclick="invFilter='expiring';renderInventory(document.getElementById('app-body'))">Expiring ≤90d</button>
+      </div>
+      <div class="row-gap">
+        <button class="btn btn-ghost btn-sm" onclick="exportCsv()">⬇ CSV</button>
+        <button class="btn btn-primary btn-sm" onclick="openAddMed()">+ Add Medicine</button>
+      </div>
+    </div>
+    <div class="card overflow-x" style="padding:0">
+      <table>
+        <thead><tr><th>Medicine</th><th>Generic</th><th>Rack</th><th class="text-right">Stock</th><th>Nearest Expiry</th><th class="text-right">Price</th><th class="text-right">Action</th></tr></thead>
+        <tbody>
+          ${rows.map(m => {
+            const stk = medStock(m), exp = nearestExp(m), d = daysUntil(exp);
+            return `<tr>
+              <td><strong>${esc(m.brand)}</strong><div style="font-size:11px;color:var(--slate-500)">${esc(m.form)} · ${esc(m.strength)} · ${esc(m.manufacturer)}</div></td>
+              <td>${esc(m.generic)}</td>
+              <td><span class="badge b-slate">${esc(m.rack || "—")}</span></td>
+              <td class="text-right"><span class="badge ${stk===0?'b-bad':stk<=m.reorder?'b-warn':'b-ok'}">${stk}</span></td>
+              <td>${exp ? esc(exp) + (d!==null && d<=90 ? ` <span class="badge b-bad">${d}d</span>` : "") : "—"}</td>
+              <td class="text-right tabular"><strong>${money(m.price)}</strong></td>
+              <td class="text-right"><button class="btn btn-ghost btn-sm" onclick="openReceiveBatch('${m.id}')">+ Batch</button></td>
+            </tr>`;
+          }).join("")}
+        </tbody>
+      </table>
+    </div>
+  `;
+}
+function openAddMed() {
+  openModal("Add New Medicine", `
+    <form onsubmit="saveNewMed(event)" style="display:grid;gap:10px">
+      <div class="form-grid">
+        <div><label class="lbl">Brand *</label><input name="brand" class="input" required></div>
+        <div><label class="lbl">Generic *</label><input name="generic" class="input" required></div>
+        <div><label class="lbl">Strength</label><input name="strength" class="input" placeholder="500mg"></div>
+        <div><label class="lbl">Form</label><input name="form" class="input" value="Tablet"></div>
+        <div><label class="lbl">Sale Price *</label><input name="price" type="number" step="0.01" class="input" required></div>
+        <div><label class="lbl">Cost Price</label><input name="cost" type="number" step="0.01" class="input" value="0"></div>
+        <div><label class="lbl">Initial Stock</label><input name="qty" type="number" class="input" value="50"></div>
+        <div><label class="lbl">Expiry Date</label><input name="exp" type="date" class="input" value="${isoPlusDays(365)}"></div>
+        <div><label class="lbl">Rack</label><input name="rack" class="input" placeholder="A-2"></div>
+        <div><label class="lbl">Manufacturer</label><input name="manufacturer" class="input"></div>
+      </div>
+      <button class="btn btn-primary" type="submit">Save Medicine</button>
+    </form>
+  `);
+}
+function saveNewMed(e) {
+  e.preventDefault();
+  const f = new FormData(e.target);
+  const id = "m" + Date.now();
+  state.medicines.unshift({
+    id, brand: f.get("brand"), generic: f.get("generic"), strength: f.get("strength"),
+    form: f.get("form") || "Tablet", manufacturer: f.get("manufacturer") || "",
+    rack: f.get("rack") || "", price: Number(f.get("price")), cost: Number(f.get("cost")) || 0,
+    reorder: 20, batches: [{ id: "b" + Date.now(), no: "NEW-" + String(Date.now()).slice(-4), qty: Number(f.get("qty")) || 0, exp: f.get("exp") || isoPlusDays(365) }]
+  });
+  saveState(); closeModal(); renderInventory(document.getElementById("app-body")); toast("Medicine added.");
+}
+function openReceiveBatch(medId) {
+  const m = state.medicines.find(x => x.id === medId);
+  if (!m) return;
+  openModal("Receive Stock Batch — " + m.brand, `
+    <form onsubmit="saveBatch(event, '${medId}')" style="display:grid;gap:10px">
+      <div><label class="lbl">Batch Number *</label><input name="no" class="input" required placeholder="SQ-2701"></div>
+      <div class="form-grid">
+        <div><label class="lbl">Quantity *</label><input name="qty" type="number" min="1" class="input" value="100" required></div>
+        <div><label class="lbl">Expiry Date *</label><input name="exp" type="date" class="input" value="${isoPlusDays(365)}" required></div>
+      </div>
+      <button class="btn btn-primary" type="submit">Receive Batch</button>
+    </form>
+  `);
+}
+function saveBatch(e, medId) {
+  e.preventDefault();
+  const f = new FormData(e.target);
+  const m = state.medicines.find(x => x.id === medId);
+  m.batches.push({ id: "b" + Date.now(), no: f.get("no").toUpperCase(), qty: Number(f.get("qty")), exp: f.get("exp") });
+  saveState(); closeModal(); renderInventory(document.getElementById("app-body")); toast("Batch received.");
+}
+function exportCsv() {
+  const lines = ["Brand,Generic,Strength,Form,Rack,Stock,Price,NearestExpiry"];
+  state.medicines.forEach(m => lines.push([m.brand, m.generic, m.strength, m.form, m.rack, medStock(m), m.price, nearestExp(m) || ""].map(v => `"${String(v).replace(/"/g,'""')}"`).join(",")));
+  const blob = new Blob([lines.join("\n")], { type: "text/csv" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = "medicore-inventory.csv"; a.click();
+}
+
+function renderSales(body) {
+  body.innerHTML = `<div class="card overflow-x" style="padding:0"><table>
+    <thead><tr><th>Invoice</th><th>Customer</th><th>Method</th><th>Date</th><th class="text-right">Total</th><th class="text-right">Due</th><th class="text-right">Receipt</th></tr></thead>
+    <tbody>${state.sales.map(s => `<tr>
+      <td style="font-family:monospace;font-weight:700;color:var(--brand-700)">${esc(s.invoiceNo)}</td>
+      <td>${esc(s.customer)}</td><td><span class="badge b-slate">${esc(s.method)}</span></td><td>${esc(s.date)}</td>
+      <td class="text-right tabular"><strong>${money(s.total)}</strong></td>
+      <td class="text-right tabular" style="color:${s.due>0?'var(--rose-600)':'var(--slate-400)'}">${s.due>0?money(s.due):"—"}</td>
+      <td class="text-right"><button class="btn btn-ghost btn-sm" onclick="showReceipt('${s.id}')">🖨 View</button></td>
+    </tr>`).join("")}</tbody></table></div>`;
+}
+
+function renderSuppliers(body) {
+  body.innerHTML = `
+    <div class="space-between" style="margin-bottom:14px"><span></span><button class="btn btn-primary btn-sm" onclick="openAddSupplier()">+ Add Supplier</button></div>
+    <div class="grid-3">${state.suppliers.map(s => `
+      <div class="card"><div class="space-between"><strong>${esc(s.name)}</strong><button class="btn btn-danger btn-sm" onclick="delSupplier('${s.id}')">Delete</button></div>
+      <div style="font-size:12px;color:var(--slate-600);margin-top:8px">${esc(s.contact)}<br>${esc(s.phone)}<br>${esc(s.address)}</div></div>
+    `).join("")}</div>`;
+}
+function openAddSupplier() {
+  openModal("Add Supplier", `<form onsubmit="saveSupplier(event)" style="display:grid;gap:10px">
+    <input name="name" class="input" placeholder="Supplier name *" required>
+    <input name="contact" class="input" placeholder="Contact person">
+    <input name="phone" class="input" placeholder="Phone">
+    <input name="address" class="input" placeholder="Address">
+    <button class="btn btn-primary" type="submit">Save Supplier</button></form>`);
+}
+function saveSupplier(e) {
+  e.preventDefault();
+  const f = new FormData(e.target);
+  state.suppliers.push({ id: "s"+Date.now(), name: f.get("name"), contact: f.get("contact"), phone: f.get("phone"), address: f.get("address") });
+  saveState(); closeModal(); renderSuppliers(document.getElementById("app-body")); toast("Supplier added.");
+}
+function delSupplier(id) {
+  state.suppliers = state.suppliers.filter(s => s.id !== id);
+  saveState(); renderSuppliers(document.getElementById("app-body"));
+}
+
+function renderCustomers(body) {
+  body.innerHTML = `
+    <div class="space-between" style="margin-bottom:14px"><span></span><button class="btn btn-primary btn-sm" onclick="openAddCustomer()">+ Add Customer</button></div>
+    <div class="card overflow-x" style="padding:0"><table>
+      <thead><tr><th>Customer</th><th>Phone</th><th>Address</th><th class="text-right">Total Spent</th><th class="text-right">Due Balance</th><th class="text-right">Action</th></tr></thead>
+      <tbody>${state.customers.map(c => `<tr>
+        <td><strong>${esc(c.name)}</strong></td><td>${esc(c.phone)}</td><td>${esc(c.address)}</td>
+        <td class="text-right tabular">${money(c.spent)}</td>
+        <td class="text-right tabular"><strong style="color:${c.due>0?'var(--rose-600)':'var(--brand-700)'}">${money(c.due)}</strong></td>
+        <td class="text-right">${c.due>0?`<button class="btn btn-primary btn-sm" onclick="collectDue('${c.id}')">Collect Due</button>`:"—"}</td>
+      </tr>`).join("")}</tbody></table></div>`;
+}
+function openAddCustomer() {
+  openModal("Add Customer", `<form onsubmit="saveCustomer(event)" style="display:grid;gap:10px">
+    <input name="name" class="input" placeholder="Full name *" required>
+    <input name="phone" class="input" placeholder="Phone">
+    <input name="address" class="input" placeholder="Address">
+    <button class="btn btn-primary" type="submit">Save Customer</button></form>`);
+}
+function saveCustomer(e) {
+  e.preventDefault();
+  const f = new FormData(e.target);
+  state.customers.push({ id: "c"+Date.now(), name: f.get("name"), phone: f.get("phone"), address: f.get("address"), spent: 0, due: 0 });
+  saveState(); closeModal(); renderCustomers(document.getElementById("app-body")); toast("Customer added.");
+}
+function collectDue(id) {
+  const c = state.customers.find(x => x.id === id);
+  if (!c) return;
+  const val = prompt(`Collect due from ${c.name} (current: ${money(c.due)}):`, c.due);
+  if (val === null) return;
+  const amt = Number(val) || 0;
+  c.due = Math.max(c.due - amt, 0);
+  saveState(); renderCustomers(document.getElementById("app-body")); toast("Payment recorded.");
+}
+
+function renderSettings(body) {
+  body.innerHTML = `
+    <div class="card" style="max-width:600px">
+      <h3 style="margin-bottom:14px">Pharmacy Profile</h3>
+      <form onsubmit="saveOrg(event)" style="display:grid;gap:12px">
+        <div><label class="lbl">Pharmacy Name</label><input name="name" class="input" value="${esc(state.org.name)}" required></div>
+        <div class="form-grid">
+          <div><label class="lbl">Currency Symbol</label><input name="symbol" class="input" value="${esc(state.org.symbol)}" required></div>
+          <div><label class="lbl">VAT / Tax (%)</label><input name="taxRate" type="number" step="0.1" class="input" value="${state.org.taxRate}"></div>
+        </div>
+        <div><label class="lbl">Address</label><input name="address" class="input" value="${esc(state.org.address)}"></div>
+        <div class="space-between" style="margin-top:6px">
+          <button type="button" class="btn btn-danger btn-sm" onclick="if(confirm('Reset all demo data?')){localStorage.removeItem(STORAGE_KEY);state=defaultState();renderSettings(document.getElementById('app-body'));toast('Demo data reset.');}">Reset Demo Data</button>
+          <button type="submit" class="btn btn-primary">Save Changes</button>
+        </div>
+      </form>
+    </div>`;
+}
+function saveOrg(e) {
+  e.preventDefault();
+  const f = new FormData(e.target);
+  state.org.name = f.get("name");
+  state.org.symbol = f.get("symbol") || "৳";
+  state.org.taxRate = Number(f.get("taxRate")) || 0;
+  state.org.address = f.get("address");
+  saveState(); switchTab("settings"); toast("Settings saved.");
+}
+
+function openModal(title, html) {
+  document.getElementById("modal-root").innerHTML = `
+    <div class="modal-bg" onclick="if(event.target===this)closeModal()">
+      <div class="modal"><div class="modal-head"><span>${esc(title)}</span><button class="btn btn-ghost btn-sm" onclick="closeModal()">✕</button></div><div class="modal-body">${html}</div></div>
+    </div>`;
+}
+function closeModal() { document.getElementById("modal-root").innerHTML = ""; }
+
+renderHeroKpis();
+</script>
 </body>
 </html>
